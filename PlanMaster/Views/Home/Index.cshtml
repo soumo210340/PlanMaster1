@@ -1,0 +1,35 @@
+@model PlanMaster.Models.LoanPlan
+
+@{
+    ViewBag.Title = "Create Plan Master";
+}
+
+<h1 class="simple-title">Create Plan Master</h1>
+<p>Enter a plan name, tenure in months, and yearly ROI. Save the plan to continue to EMI calculation.</p>
+
+@if (TempData["Error"] != null)
+{
+    <div class="notice notice-error" role="alert">@TempData["Error"]</div>
+}
+@Html.ValidationSummary(false, "", new { @class = "notice notice-error" })
+
+<section class="plan-master-section">
+    <h2>Create Scheme</h2>
+    @using (Html.BeginForm("SavePlan", "Home", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div class="form-field">
+            <label for="PlanName">Plan Name</label>
+            @Html.TextBoxFor(model => model.PlanName, new { id = "PlanName", maxlength = "80", placeholder = "Personal Loan", required = "required" })
+        </div>
+        <div class="form-field">
+            <label for="TenureMonths">Tenure (Months)</label>
+            <input id="TenureMonths" name="TenureMonths" type="number" min="1" max="600" placeholder="12" value="@(Model.TenureMonths > 0 ? Model.TenureMonths.ToString() : "")" required />
+        </div>
+        <div class="form-field">
+            <label for="AnnualRate">ROI (%)</label>
+            <input id="AnnualRate" name="AnnualRate" type="number" min="0.01" max="100" step="0.01" placeholder="18" value="@(Model.AnnualRate > 0 ? Model.AnnualRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" required />
+        </div>
+        <button type="submit">Save</button>
+    }
+</section>

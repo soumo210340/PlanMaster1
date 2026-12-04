@@ -1,0 +1,70 @@
+body {
+    margin: 0;
+    background: #fff;
+    color: #222;
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+
+.navbar { padding: 10px 0; background: #f3f3f3; border-bottom: 1px solid #ddd; }
+.navbar .container { display: flex; justify-content: space-between; align-items: center; }
+.navbar a { color: #222; text-decoration: none; }
+.navbar-nav { display: flex; gap: 18px; }
+.navbar .nav-link { padding: 0; }
+
+main.container { width: min(100% - 32px, 1200px); margin: 24px auto; }
+.simple-title { margin: 0 0 12px; font-size: 24px; font-weight: 400; }
+.notice { margin: 8px 0; padding: 8px 10px; border: 1px solid #bbb; background: #f7f7f7; }
+.notice-error { background: #fff2f2; }
+.notice-error:empty, .validation-summary-valid { display: none; }
+.validation-summary-errors ul { margin: 0; padding-left: 18px; }
+
+.emi-workspace {
+    display: grid;
+    grid-template-columns: minmax(330px, 40%) 1fr;
+    gap: 20px;
+    min-height: 420px;
+    padding: 8px;
+    border: 1px solid #173f7a;
+    background: #eef8fb;
+}
+.emi-panel { min-width: 0; padding: 18px; border: 1px solid #d7ddff; border-radius: 4px; background: #fff; }
+.emi-form-panel { display: flex; flex-direction: column; }
+.emi-form-panel h2 { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #ddd; font-size: 16px; font-weight: 400; }
+.emi-field { display: grid; grid-template-columns: minmax(120px, 42%) 1fr; align-items: center; gap: 10px; margin-bottom: 14px; }
+.emi-field label { font-size: 12px; font-weight: bold; }
+.emi-field input, .emi-field select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 6px 9px;
+    border: 1px solid #cfd5dc;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font: 13px Arial, sans-serif;
+}
+.emi-field input[readonly] { background: #e9ecef; }
+.calculate-row { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.calculate-row button { border: 0; border-radius: 3px; padding: 8px 10px; background: #087cf0; color: #fff; font: 13px Arial, sans-serif; }
+.emi-amount-field { margin-top: 2px; }
+.generate-row { display: flex; justify-content: flex-end; margin: auto -18px -18px; padding: 14px 18px; border-top: 1px solid #ddd; background: #f8f8f8; }
+.generate-row button { border: 0; border-radius: 3px; padding: 9px 12px; background: #28a745; color: #fff; font: 13px Arial, sans-serif; }
+.emi-table { width: 100%; border-collapse: collapse; background: #fff; }
+.emi-table th { padding: 8px; background: #343a40; color: #fff; text-align: left; font-size: 12px; }
+.emi-table td { padding: 7px 8px; border: 1px solid #dee2e6; font-size: 13px; }
+.below-link { margin: 16px 0 32px; font-size: 13px; }
+.below-link a, .plan-master-section a { color: #23558a; }
+.plan-master-section { max-width: 620px; padding: 18px; border: 1px solid #ddd; }
+.plan-master-section h2 { margin: 0 0 6px; font-size: 19px; }
+.plan-master-section > p { font-size: 14px; }
+.form-field { margin: 12px 0; }
+.form-field label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: bold; }
+.form-field input { width: 100%; height: 36px; padding: 6px 8px; border: 1px solid #bbb; border-radius: 3px; box-sizing: border-box; }
+.plan-master-section button { padding: 8px 14px; border: 0; border-radius: 3px; background: #28a745; color: #fff; }
+
+@media (max-width: 760px) {
+    .navbar .container { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .emi-workspace { grid-template-columns: 1fr; gap: 10px; }
+    .emi-field { grid-template-columns: minmax(110px, 40%) 1fr; }
+}

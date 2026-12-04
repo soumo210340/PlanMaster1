@@ -1,0 +1,85 @@
+@model PlanMaster.Models.EmiViewModel
+@using System.Linq
+
+@{
+    ViewBag.Title = "Generate EMI Schedule";
+    var selectedPlan = Model.Plans.FirstOrDefault(plan => Model.PlanId.HasValue && plan.PlanId == Model.PlanId.Value);
+}
+
+<h1 class="simple-title">Generate EMI Schedule</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="notice notice-success" role="status">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="notice notice-error" role="alert">@TempData["Error"]</div>
+}
+@Html.ValidationSummary(false, "", new { @class = "notice notice-error" })
+
+<div class="emi-workspace">
+    <section class="emi-panel emi-form-panel">
+        <h2>EMI Schedule</h2>
+        @using (Html.BeginForm("Calculate", "Home", FormMethod.Post, new { id = "emiForm" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="emi-field">
+                <label for="PlanId">Select Plan Name</label>
+                <select id="PlanId" name="PlanId" required>
+                    <option value="">--Select Scheme--</option>
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <option value="@plan.PlanId" data-tenure="@plan.TenureMonths" data-rate="@plan.AnnualRate" @(Model.PlanId == plan.PlanId ? "selected" : "")>@plan.PlanName</option>
+                    }
+                </select>
+            </div>
+            <div class="emi-field">
+                <label for="tenureDisplay">Tenure</label>
+                <input id="tenureDisplay" value="@(selectedPlan == null ? "" : selectedPlan.TenureMonths.ToString())" readonly />
+            </div>
+            <div class="emi-field">
+                <label for="rateDisplay">ROI</label>
+                <input id="rateDisplay" value="@(selectedPlan == null ? "" : selectedPlan.AnnualRate.ToString("0.##"))" readonly />
+            </div>
+            <div class="emi-field">
+                <label for="LoanAmount">Enter Loan Amount</label>
+                <input id="LoanAmount" name="LoanAmount" type="number" min="0.01" step="0.01" value="@(Model.LoanAmount.HasValue ? Model.LoanAmount.Value.ToString("0.##") : "")" required />
+            </div>
+            <div class="emi-field">
+                <label for="LoanDate">Loan Date</label>
+                <input id="LoanDate" name="LoanDate" type="date" value="@Model.LoanDate.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="calculate-row">
+                <button type="submit" name="action" value="calculate">Calculate EMI</button>
+            </div>
+            <div class="emi-field emi-amount-field">
+                <label for="emiAmount">EMI Amount</label>
+                <input id="emiAmount" value="@(Model.EmiAmount.HasValue ? Model.EmiAmount.Value.ToString("0.00") : "")" readonly />
+            </div>
+            <div class="generate-row">
+                <button type="submit" name="action" value="schedule">Generate Schedule</button>
+            </div>
+        }
+    </section>
+
+    <section class="emi-panel emi-table-panel">
+        <table class="emi-table">
+            <thead>
+                <tr><th>Emi No</th><th>Due Date</th><th>EMI Amount</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Schedule)
+                {
+                    <tr>
+                        <td>@row.InstallmentNumber</td>
+                        <td>@row.DueDate.ToString("dd/MM/yyyy")</td>
+                        <td>@row.Amount.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<p class="below-link">@Html.ActionLink("Back to Create Plan Master", "Index", "Home")</p>

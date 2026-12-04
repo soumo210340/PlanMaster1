@@ -1,0 +1,44 @@
+@model IEnumerable<PlanMaster.Models.LoanPlan>
+
+@{
+    ViewBag.Title = "Saved Loan Plans";
+}
+
+<section class="page-heading">
+    <p class="eyebrow">PLAN MAKER</p>
+    <h1>Saved plans</h1>
+    <p>Loan plans available for EMI calculations.</p>
+</section>
+
+<section class="form-card plan-list-card">
+    @if (!Model.Any())
+    {
+        <p class="empty-state">No plans saved yet.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="plan-table">
+                <thead>
+                    <tr>
+                        <th>Plan name</th>
+                        <th>Tenure</th>
+                        <th>Annual ROI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plan in Model)
+                    {
+                        <tr>
+                            <td>@plan.PlanName</td>
+                            <td>@plan.TenureMonths months</td>
+                            <td>@plan.AnnualRate.ToString("0.##")%</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<p class="page-link">@Html.ActionLink("Create another plan", "Index", "Home")</p>

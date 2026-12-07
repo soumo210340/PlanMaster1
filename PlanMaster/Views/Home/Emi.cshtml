@@ -1,12 +1,30 @@
 @model PlanMaster.Models.EmiViewModel
+@using System.Globalization
 @using System.Linq
 
 @{
     ViewBag.Title = "Generate EMI Schedule";
     var selectedPlan = Model.Plans.FirstOrDefault(plan => Model.PlanId.HasValue && plan.PlanId == Model.PlanId.Value);
+    var hasSchedule = Model.Schedule != null && Model.Schedule.Any();
+    decimal? totalPayable = (Model.EmiAmount.HasValue && selectedPlan != null)
+        ? Model.EmiAmount.Value * selectedPlan.TenureMonths
+        : (decimal?)null;
+    decimal? totalInterest = (totalPayable.HasValue && Model.LoanAmount.HasValue)
+        ? totalPayable.Value - Model.LoanAmount.Value
+        : (decimal?)null;
 }
 
-<h1 class="simple-title">Generate EMI Schedule</h1>
+<section class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">EMI Workspace</span>
+        <h1 class="simple-title">Generate EMI Schedule</h1>
+        <p class="page-subtitle">Choose a saved plan, enter your loan amount and disbursement date, and preview the monthly schedule.</p>
+    </div>
+    <div class="page-heading-actions">
+        <a class="btn-modern btn-outline-modern" href="@Url.Action("GetAllPlans", "Home")">Saved Plans</a>
+        <a class="btn-modern btn-outline-modern" href="@Url.Action("Index", "Home")">+ Create Plan</a>
+    </div>
+</section>
 
 @if (TempData["Message"] != null)
 {
@@ -20,65 +38,117 @@
 
 <div class="emi-workspace">
     <section class="emi-panel emi-form-panel">
-        <h2>EMI Schedule</h2>
+        <div class="card-header-block">
+            <h2>EMI Parameters</h2>
+            <p class="emi-form-subtitle">Plan tenure and ROI populate automatically when you select a scheme.</p>
+        </div>
+
         @using (Html.BeginForm("Calculate", "Home", FormMethod.Post, new { id = "emiForm" }))
         {
             @Html.AntiForgeryToken()
             <div class="emi-field">
                 <label for="PlanId">Select Plan Name</label>
-                <select id="PlanId" name="PlanId" required>
-                    <option value="">--Select Scheme--</option>
+                <select id="PlanId" name="PlanId" class="form-control-modern" required>
+                    <option value="">-- Select Scheme --</option>
                     @foreach (var plan in Model.Plans)
                     {
-                        <option value="@plan.PlanId" data-tenure="@plan.TenureMonths" data-rate="@plan.AnnualRate" @(Model.PlanId == plan.PlanId ? "selected" : "")>@plan.PlanName</option>
+                        <option value="@plan.PlanId" data-tenure="@plan.TenureMonths" data-rate="@plan.AnnualRate.ToString("0.##", CultureInfo.InvariantCulture)" @(Model.PlanId == plan.PlanId ? "selected" : "")>@plan.PlanName</option>
                     }
                 </select>
             </div>
-            <div class="emi-field">
-                <label for="tenureDisplay">Tenure</label>
-                <input id="tenureDisplay" value="@(selectedPlan == null ? "" : selectedPlan.TenureMonths.ToString())" readonly />
+
+            <div class="emi-specs-row">
+                <div class="emi-spec-box">
+                    <label for="tenureDisplay">Tenure (Months)</label>
+                    <input id="tenureDisplay" class="form-control-modern" value="@(selectedPlan == null ? "" : selectedPlan.TenureMonths.ToString())" placeholder="--" readonly />
+                </div>
+                <div class="emi-spec-box">
+                    <label for="rateDisplay">ROI (% p.a.)</label>
+                    <input id="rateDisplay" class="form-control-modern" value="@(selectedPlan == null ? "" : selectedPlan.AnnualRate.ToString("0.##", CultureInfo.InvariantCulture))" placeholder="--" readonly />
+                </div>
             </div>
+
             <div class="emi-field">
-                <label for="rateDisplay">ROI</label>
-                <input id="rateDisplay" value="@(selectedPlan == null ? "" : selectedPlan.AnnualRate.ToString("0.##"))" readonly />
+                <label for="LoanAmount">Loan Amount</label>
+                <input id="LoanAmount" name="LoanAmount" class="form-control-modern" type="number" min="0.01" step="0.01" placeholder="e.g. 100000" value="@(Model.LoanAmount.HasValue ? Model.LoanAmount.Value.ToString("0.##", CultureInfo.InvariantCulture) : "")" required />
             </div>
-            <div class="emi-field">
-                <label for="LoanAmount">Enter Loan Amount</label>
-                <input id="LoanAmount" name="LoanAmount" type="number" min="0.01" step="0.01" value="@(Model.LoanAmount.HasValue ? Model.LoanAmount.Value.ToString("0.##") : "")" required />
-            </div>
+
             <div class="emi-field">
                 <label for="LoanDate">Loan Date</label>
-                <input id="LoanDate" name="LoanDate" type="date" value="@Model.LoanDate.ToString("yyyy-MM-dd")" required />
+                <input id="LoanDate" name="LoanDate" class="form-control-modern" type="date" value="@Model.LoanDate.ToString("yyyy-MM-dd")" required />
             </div>
+
             <div class="calculate-row">
-                <button type="submit" name="action" value="calculate">Calculate EMI</button>
+                <button type="submit" name="action" value="calculate" class="btn-modern btn-primary-modern">Calculate EMI</button>
             </div>
-            <div class="emi-field emi-amount-field">
-                <label for="emiAmount">EMI Amount</label>
-                <input id="emiAmount" value="@(Model.EmiAmount.HasValue ? Model.EmiAmount.Value.ToString("0.00") : "")" readonly />
+
+            <div class="emi-field emi-amount-field emi-amount-highlight">
+                <label for="emiAmount">Monthly EMI</label>
+                <input id="emiAmount" class="form-control-modern" value="@(Model.EmiAmount.HasValue ? Model.EmiAmount.Value.ToString("0.00", CultureInfo.InvariantCulture) : "")" placeholder="Calculated on submit" readonly />
             </div>
+
             <div class="generate-row">
-                <button type="submit" name="action" value="schedule">Generate Schedule</button>
+                <span class="generate-hint">Generates dated rows for every month</span>
+                <button type="submit" name="action" value="schedule" class="btn-modern btn-success-modern">Generate Schedule</button>
             </div>
         }
     </section>
 
     <section class="emi-panel emi-table-panel">
-        <table class="emi-table">
-            <thead>
-                <tr><th>Emi No</th><th>Due Date</th><th>EMI Amount</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var row in Model.Schedule)
-                {
-                    <tr>
-                        <td>@row.InstallmentNumber</td>
-                        <td>@row.DueDate.ToString("dd/MM/yyyy")</td>
-                        <td>@row.Amount.ToString("0.00")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        @if (Model.EmiAmount.HasValue)
+        {
+            <div class="emi-kpi-grid">
+                <div class="kpi-card is-accent">
+                    <span class="kpi-label">Monthly EMI</span>
+                    <span class="kpi-value">@Model.EmiAmount.Value.ToString("N2")</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Interest</span>
+                    <span class="kpi-value">@(totalInterest.HasValue ? totalInterest.Value.ToString("N2") : "--")</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Payable</span>
+                    <span class="kpi-value">@(totalPayable.HasValue ? totalPayable.Value.ToString("N2") : "--")</span>
+                </div>
+            </div>
+        }
+
+        <div class="emi-table-header">
+            <h2>Repayment Schedule</h2>
+            <span class="count-badge">@(hasSchedule ? Model.Schedule.Count + " installments" : "No rows yet")</span>
+        </div>
+
+        @if (!hasSchedule)
+        {
+            <div class="empty-state-box">
+                <p class="empty-state-title">Schedule not generated yet</p>
+                <p class="empty-state-copy">Select a saved plan, enter the loan amount and loan date, then click <strong>Generate Schedule</strong> to view every monthly due date and installment amount.</p>
+            </div>
+        }
+        else
+        {
+            <div class="schedule-scroll">
+                <table class="emi-table">
+                    <thead>
+                        <tr>
+                            <th>EMI No</th>
+                            <th>Due Date</th>
+                            <th class="text-end-cell">EMI Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Schedule)
+                        {
+                            <tr>
+                                <td>#@row.InstallmentNumber</td>
+                                <td>@row.DueDate.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end-cell">@row.Amount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </section>
 </div>
 

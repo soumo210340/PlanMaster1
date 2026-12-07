@@ -1,19 +1,30 @@
 @model IEnumerable<PlanMaster.Models.LoanPlan>
+@using System.Linq
 
 @{
     ViewBag.Title = "Saved Loan Plans";
+    var plans = Model != null ? Model.ToList() : new System.Collections.Generic.List<PlanMaster.Models.LoanPlan>();
 }
 
 <section class="page-heading">
-    <p class="eyebrow">PLAN MAKER</p>
-    <h1>Saved plans</h1>
-    <p>Loan plans available for EMI calculations.</p>
+    <div class="page-heading-copy">
+        <span class="eyebrow">Plan Master</span>
+        <h1>Saved Plans</h1>
+        <p class="page-subtitle">All loan schemes currently available for EMI calculations and schedule generation.</p>
+    </div>
+    <div class="page-heading-actions">
+        <a class="btn-modern btn-primary-modern" href="@Url.Action("Index", "Home")">+ Create New Plan</a>
+    </div>
 </section>
 
 <section class="form-card plan-list-card">
-    @if (!Model.Any())
+    @if (!plans.Any())
     {
-        <p class="empty-state">No plans saved yet.</p>
+        <div class="empty-state-box" style="margin: 24px;">
+            <p class="empty-state-title">No plans saved yet</p>
+            <p class="empty-state-copy">Create your first loan plan with a tenure and annual ROI to start calculating EMI schedules.</p>
+            <a class="btn-modern btn-primary-modern" href="@Url.Action("Index", "Home")">Create First Plan</a>
+        </div>
     }
     else
     {
@@ -21,18 +32,22 @@
             <table class="plan-table">
                 <thead>
                     <tr>
-                        <th>Plan name</th>
+                        <th>Plan Name</th>
                         <th>Tenure</th>
                         <th>Annual ROI</th>
+                        <th class="text-end-cell">Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var plan in Model)
+                    @foreach (var plan in plans)
                     {
                         <tr>
-                            <td>@plan.PlanName</td>
-                            <td>@plan.TenureMonths months</td>
-                            <td>@plan.AnnualRate.ToString("0.##")%</td>
+                            <td class="plan-name-cell">@plan.PlanName</td>
+                            <td><span class="data-pill">@plan.TenureMonths months</span></td>
+                            <td><span class="data-pill is-rate">@plan.AnnualRate.ToString("0.##")% p.a.</span></td>
+                            <td class="text-end-cell">
+                                <a class="btn-modern btn-outline-modern btn-sm-modern" href="@Url.Action("GenerateEmi", "Home", new { planId = plan.PlanId })">Calculate EMI</a>
+                            </td>
                         </tr>
                     }
                 </tbody>

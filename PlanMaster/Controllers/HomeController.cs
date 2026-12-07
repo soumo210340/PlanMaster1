@@ -109,12 +109,7 @@ namespace PlanMaster.Controllers
             {
                 for (var installment = 1; installment <= months; installment++)
                 {
-                    model.Schedule.Add(new EmiScheduleRow
-                    {
-                        InstallmentNumber = installment,
-                        DueDate = model.LoanDate.AddMonths(installment),
-                        Amount = model.EmiAmount.Value
-                    });
+                    model.Schedule.Add(new EmiScheduleRow(installment, model.LoanDate.AddMonths(installment), model.EmiAmount.Value));
                 }
             }
 

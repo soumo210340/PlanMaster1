@@ -4,8 +4,17 @@
     ViewBag.Title = "Create Plan Master";
 }
 
-<h1 class="simple-title">Create Plan Master</h1>
-<p>Enter a plan name, tenure in months, and yearly ROI. Save the plan to continue to EMI calculation.</p>
+<section class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">Plan Master</span>
+        <h1 class="simple-title">Create Plan Master</h1>
+        <p class="page-subtitle">Define a loan scheme with tenure and annual interest rate, then save it to generate EMI schedules.</p>
+    </div>
+    <div class="page-heading-actions">
+        <a class="btn-modern btn-outline-modern" href="@Url.Action("GetAllPlans", "Home")">View Saved Plans</a>
+        <a class="btn-modern btn-outline-modern" href="@Url.Action("GenerateEmi", "Home")">Open EMI Calculator</a>
+    </div>
+</section>
 
 @if (TempData["Error"] != null)
 {
@@ -13,23 +22,90 @@
 }
 @Html.ValidationSummary(false, "", new { @class = "notice notice-error" })
 
-<section class="plan-master-section">
-    <h2>Create Scheme</h2>
-    @using (Html.BeginForm("SavePlan", "Home", FormMethod.Post))
-    {
-        @Html.AntiForgeryToken()
-        <div class="form-field">
-            <label for="PlanName">Plan Name</label>
-            @Html.TextBoxFor(model => model.PlanName, new { id = "PlanName", maxlength = "80", placeholder = "Personal Loan", required = "required" })
+<div class="plan-layout">
+    <section class="surface-card plan-master-section">
+        <div class="card-header-block">
+            <h2>Scheme Details</h2>
+            <p>All fields are required. Plan names must be unique.</p>
         </div>
-        <div class="form-field">
-            <label for="TenureMonths">Tenure (Months)</label>
-            <input id="TenureMonths" name="TenureMonths" type="number" min="1" max="600" placeholder="12" value="@(Model.TenureMonths > 0 ? Model.TenureMonths.ToString() : "")" required />
+
+        @using (Html.BeginForm("SavePlan", "Home", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-field">
+                <label for="PlanName">Plan Name</label>
+                @Html.TextBoxFor(model => model.PlanName, new { id = "PlanName", @class = "form-control-modern", maxlength = "80", placeholder = "e.g. Personal Loan", required = "required" })
+                <span class="field-hint">Up to 80 characters. Duplicate names select the existing plan.</span>
+            </div>
+
+            <div class="form-grid-two">
+                <div class="form-field">
+                    <label for="TenureMonths">Tenure (Months)</label>
+                    <div class="input-with-unit">
+                        <input id="TenureMonths" name="TenureMonths" class="form-control-modern" type="number" min="1" max="600" placeholder="12" value="@(Model.TenureMonths > 0 ? Model.TenureMonths.ToString() : "")" required />
+                        <span class="input-unit">months</span>
+                    </div>
+                    <span class="field-hint">Between 1 and 600 months</span>
+                </div>
+
+                <div class="form-field">
+                    <label for="AnnualRate">ROI (%)</label>
+                    <div class="input-with-unit">
+                        <input id="AnnualRate" name="AnnualRate" class="form-control-modern" type="number" min="0.01" max="100" step="0.01" placeholder="18.00" value="@(Model.AnnualRate > 0 ? Model.AnnualRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" required />
+                        <span class="input-unit">% p.a.</span>
+                    </div>
+                    <span class="field-hint">Annual rate from 0.01% to 100%</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn-modern btn-outline-modern" href="@Url.Action("GetAllPlans", "Home")">Browse Existing Plans</a>
+                <button type="submit" class="btn-modern btn-primary-modern">Save &amp; Continue to EMI</button>
+            </div>
+        }
+    </section>
+
+    <aside class="surface-card plan-preview-card" id="planPreviewCard">
+        <div class="preview-header">
+            <h2>Live Scheme Preview</h2>
+            <span class="preview-pill">Draft</span>
         </div>
-        <div class="form-field">
-            <label for="AnnualRate">ROI (%)</label>
-            <input id="AnnualRate" name="AnnualRate" type="number" min="0.01" max="100" step="0.01" placeholder="18" value="@(Model.AnnualRate > 0 ? Model.AnnualRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" required />
+
+        <div class="preview-summary-box">
+            <p class="preview-plan-name" id="previewPlanName">Personal Loan</p>
+            <div class="preview-metrics">
+                <div class="preview-metric">
+                    <span class="preview-metric-label">Tenure</span>
+                    <span class="preview-metric-value" id="previewTenure">12 months</span>
+                </div>
+                <div class="preview-metric">
+                    <span class="preview-metric-label">Annual ROI</span>
+                    <span class="preview-metric-value" id="previewRate">18.00%</span>
+                </div>
+                <div class="preview-metric">
+                    <span class="preview-metric-label">Duration</span>
+                    <span class="preview-metric-value" id="previewYears">1 yr</span>
+                </div>
+                <div class="preview-metric">
+                    <span class="preview-metric-label">Sample EMI (100k)</span>
+                    <span class="preview-metric-value" id="previewSampleEmi">9,833.33</span>
+                </div>
+            </div>
         </div>
-        <button type="submit">Save</button>
-    }
-</section>
+
+        <ul class="workflow-steps">
+            <li>
+                <span class="step-badge">1</span>
+                <span><strong>Create scheme:</strong> Enter a unique plan name, tenure, and annual ROI.</span>
+            </li>
+            <li>
+                <span class="step-badge">2</span>
+                <span><strong>Calculate EMI:</strong> Enter loan amount and start date on the next screen.</span>
+            </li>
+            <li>
+                <span class="step-badge">3</span>
+                <span><strong>Generate schedule:</strong> Inspect every dated monthly installment.</span>
+            </li>
+        </ul>
+    </aside>
+</div>

@@ -8,19 +8,35 @@
     <link rel="stylesheet" href="~/Content/site.css" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="@Url.Action("Index", "Home")">Plan Master</a>
-            <div class="navbar-nav ms-auto flex-row gap-3">
-                <a class="nav-link" href="@Url.Action("Index", "Home")">Create plan</a>
-                <a class="nav-link" href="@Url.Action("GetAllPlans", "Home")">Saved plans</a>
+    @{
+        var currentAction = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    }
+    <header class="app-header">
+        <nav class="navbar navbar-expand" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                    <span class="brand-mark" aria-hidden="true">PM</span>
+                    <span class="brand-text">Plan Master</span>
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link @(string.Equals(currentAction, "Index", System.StringComparison.OrdinalIgnoreCase) || string.Equals(currentAction, "SavePlan", System.StringComparison.OrdinalIgnoreCase) ? "is-active" : "")" href="@Url.Action("Index", "Home")">Create Plan</a>
+                    <a class="nav-link @(string.Equals(currentAction, "GenerateEmi", System.StringComparison.OrdinalIgnoreCase) || string.Equals(currentAction, "Calculate", System.StringComparison.OrdinalIgnoreCase) ? "is-active" : "")" href="@Url.Action("GenerateEmi", "Home")">EMI Calculator</a>
+                    <a class="nav-link @(string.Equals(currentAction, "GetAllPlans", System.StringComparison.OrdinalIgnoreCase) ? "is-active" : "")" href="@Url.Action("GetAllPlans", "Home")">Saved Plans</a>
+                </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <main class="container py-5">
+    <main class="container app-main">
         @RenderBody()
     </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <span>Plan Master &middot; Loan Schemes &amp; EMI Schedule Planner</span>
+        </div>
+    </footer>
+
     <script src="~/Scripts/app.js"></script>
 </body>
 </html>
